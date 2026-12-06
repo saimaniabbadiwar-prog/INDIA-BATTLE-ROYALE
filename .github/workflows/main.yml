@@ -19,3 +19,5 @@ jobs:
 
       - name: Run main scene
         run: godot --headless --path . --quit-after 5
+      - name: Start dedicated server
+        run: godot --headless --path . --quit-after 3 -- --server --port=24567
