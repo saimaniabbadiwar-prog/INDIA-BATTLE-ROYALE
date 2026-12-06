@@ -1,5 +1,5 @@
 
-name: Godot Validation
+name: Godot Validation and Android Build
 
 on:
   push:
@@ -7,39 +7,55 @@ on:
   workflow_dispatch:
 
 jobs:
-  test:
+  build:
     runs-on: ubuntu-latest
+
     container:
       image: barichello/godot-ci:4.4.1
 
     steps:
-      - name: Checkout
+      - name: Checkout repository
         uses: actions/checkout@v7
 
-      - name: Import Godot project
+      - name: Check Godot version
+        run: godot --version
+
+      - name: Import project
         run: godot --headless --path . --editor --quit
 
-      - name: Run main scene
+      - name: Test main scene
         run: godot --headless --path . --quit-after 5
 
-      - name: Start dedicated server
+      - name: Test dedicated server startup
         run: godot --headless --path . --quit-after 3 -- --server --port=24567
 
+      - name: Inspect Android export setup
+        run: |
+          echo "Checking export preset"
+          test -f export_presets.cfg && cat export_presets.cfg || echo "PRESET FILE MISSING"
+
+          echo "Checking Android SDK variables"
+          echo "ANDROID_HOME=${ANDROID_HOME:-not set}"
+          echo "ANDROID_SDK_ROOT=${ANDROID_SDK_ROOT:-not set}"
+          echo "JAVA_HOME=${JAVA_HOME:-not set}"
+
+          echo "Checking export templates"
+          find "$HOME/.local/share/godot/export_templates" -maxdepth 3 -type f 2>/dev/null || true
+
       - name: Export Android APK
+        shell: bash
         run: |
           mkdir -p build
-          godot --headless --path . --export-debug "Android" build/IndiaBattleRoyale.apk
+          set +e
+          godot --headless --path . --export-debug "Android" build/IndiaBattleRoyale.apk 2>&1 | tee build/android-export.log
+          result=${PIPESTATUS[0]}
+          echo "Godot export exit code: $result"
+          exit "$result"
 
-      - name: Upload Android APK
+      - name: Upload APK
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: India-Battle-Royale-APK
           path: build/IndiaBattleRoyale.apk
           
-      - name: Check Android export setup
-        run: |
-          godot --version
-          ls -la
-                    ls -la ~/.config/godot || true
-                    ls -la build || true
-          godot --headless --path . --export-debug "Android" build/IndiaBattleRoyale.apk
