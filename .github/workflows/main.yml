@@ -1,4 +1,3 @@
-
 name: Godot Android Build
 
 on:
@@ -18,8 +17,6 @@ jobs:
 
       - name: Check project files
         run: |
-          pwd
-          ls -la
           test -f project.godot
           test -f scenes/Main.tscn
           test -f scripts/Main.gd
@@ -33,17 +30,26 @@ jobs:
       - name: Test dedicated server
         run: godot --headless --path . --quit-after 3 -- --server --port=24567
 
-      - name: Check Android export files
+      - name: Verify Android build tools
         run: |
+          test -d /usr/lib/android-sdk
+          test -x /usr/lib/jvm/java-17-openjdk-amd64/bin/java
+          test -f /root/debug.keystore
+          test -f /root/.local/share/godot/export_templates/4.4.1.stable/android_debug.apk
           java -version
-          ls -ld /usr/lib/android-sdk
-          ls -l /root/debug.keystore
-          ls -l /root/.local/share/godot/export_templates/4.4.1.stable/android_debug.apk
 
       - name: Export Android APK
+        env:
+          HOME: /root
+          JAVA_HOME: /usr/lib/jvm/java-17-openjdk-amd64
+          ANDROID_HOME: /usr/lib/android-sdk
+          GODOT_ANDROID_KEYSTORE_DEBUG_PATH: /root/debug.keystore
+          GODOT_ANDROID_KEYSTORE_DEBUG_USER: androiddebugkey
+          GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: android
         run: |
           mkdir -p build
           godot --headless --path . --export-debug "Android" build/IndiaBattleRoyale.apk
+          test -s build/IndiaBattleRoyale.apk
 
       - name: Upload APK
         if: success()
