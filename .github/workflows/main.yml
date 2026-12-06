@@ -31,6 +31,17 @@ jobs:
       - name: Test dedicated server
         run: godot --headless --path . --quit-after 3 -- --server --port=24567
 
+      - name: Prepare Android export environment
+        run: |
+          mkdir -p "$HOME/.local/share/godot" "$HOME/.config/godot"
+          cp -a /root/.local/share/godot/export_templates "$HOME/.local/share/godot/"
+          cp -a /root/.config/godot/. "$HOME/.config/godot/"
+          echo "Checking Android templates"
+          ls -la "$HOME/.local/share/godot/export_templates/4.4.1.stable"
+          echo "Checking Android configuration"
+          ls -la "$HOME/.config/godot"
+          test -f /root/debug.keystore
+          
       - name: Export Android APK
         run: |
           mkdir -p build
