@@ -32,9 +32,13 @@ jobs:
         run: godot --headless --path . --quit-after 3 -- --server --port=24567
 
       
-      - name: Configure Android export
+            - name: Configure Android export
         run: |
+          mkdir -p "$HOME/.local/share/godot"
           mkdir -p "$HOME/.config/godot"
+
+          cp -a /root/.local/share/godot/export_templates "$HOME/.local/share/godot/"
+          cp -a /root/.config/godot/. "$HOME/.config/godot/"
 
           cat > "$HOME/.config/godot/editor_settings-4.4.tres" <<'EOF'
           [gd_resource type="EditorSettings" format=3]
@@ -46,15 +50,21 @@ jobs:
           export/android/debug_keystore_user = "androiddebugkey"
           export/android/debug_keystore_pass = "android"
           export/android/force_system_user = false
-          export/android/timestamping_authority_url = ""
-          export/android/shutdown_adb_on_exit = true
           EOF
 
+          echo "Checking Java..."
           java -version
-          test -f /root/debug.keystore
+
+          echo "Checking Android SDK..."
           test -f /usr/lib/android-sdk/platform-tools/adb
+
+          echo "Checking debug keystore..."
+          test -f /root/debug.keystore
+
+          echo "Checking Android templates..."
           test -f "$HOME/.local/share/godot/export_templates/4.4.1.stable/android_debug.apk"
-          echo "Android export configuration checked"
+
+          echo "Android export configuration successful"
           
           
       - name: Export Android APK
