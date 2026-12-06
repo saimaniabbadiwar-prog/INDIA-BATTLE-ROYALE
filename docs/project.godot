@@ -1,3 +1,9 @@
-[autoload]
+config_version=5
 
-MultiplayerManager="*res://scripts/MultiplayerManager.gd"
+[application]
+config/name="INDIA BATTLE ROYALE"
+run/main_scene="res://scenes/Main.tscn"
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
