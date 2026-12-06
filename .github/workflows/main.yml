@@ -10,6 +10,11 @@ jobs:
     runs-on: ubuntu-latest
     container:
       image: barichello/godot-ci:4.4.1
+    env:
+      HOME: /root
+      JAVA_HOME: /usr/lib/jvm/java-17-openjdk-amd64
+      ANDROID_HOME: /usr/lib/android-sdk
+      ANDROID_SDK_ROOT: /usr/lib/android-sdk
 
     steps:
       - name: Checkout repository
@@ -21,6 +26,42 @@ jobs:
           test -f scenes/Main.tscn
           test -f scripts/Main.gd
 
+      - name: Install required Android SDK packages
+        run: |
+          set -eu
+          test -x "$JAVA_HOME/bin/java"
+          mkdir -p "$ANDROID_HOME"
+          SDKMANAGER="$(find "$ANDROID_HOME" -type f -name sdkmanager -print -quit)"
+          if [ -z "$SDKMANAGER" ]; then
+            echo "sdkmanager was not found inside $ANDROID_HOME"
+            find /usr /opt /root -type f -name sdkmanager -print 2>/dev/null | head -20 || true
+            exit 1
+          fi
+          echo "Using SDK manager: $SDKMANAGER"
+          yes | "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --licenses >/dev/null || true
+          "$SDKMANAGER" --sdk_root="$ANDROID_HOME" \
+            "platform-tools" \
+            "platforms;android-34" \
+            "build-tools;34.0.0" \
+            "cmdline-tools;latest" \
+            "cmake;3.10.2.4988404" \
+            "ndk;23.2.8568313"
+          test -x "$ANDROID_HOME/platform-tools/adb"
+          test -d "$ANDROID_HOME/platforms/android-34"
+          test -d "$ANDROID_HOME/build-tools/34.0.0"
+          java -version
+
+      - name: Configure Godot Android paths
+        run: |
+          mkdir -p "$HOME/.config/godot"
+          cat > "$HOME/.config/godot/editor_settings-4.4.tres" <<'EOF'
+          [gd_resource type="EditorSettings" format=3]
+
+          [resource]
+          export/android/java_sdk_path = "/usr/lib/jvm/java-17-openjdk-amd64"
+          export/android/android_sdk_path = "/usr/lib/android-sdk"
+          EOF
+
       - name: Import project
         run: godot --headless --path . --editor --quit
 
@@ -30,25 +71,20 @@ jobs:
       - name: Test dedicated server
         run: godot --headless --path . --quit-after 3 -- --server --port=24567
 
-      - name: Verify Android build tools
+      - name: Verify Android export templates and signing
         run: |
-          test -d /usr/lib/android-sdk
-          test -x /usr/lib/jvm/java-17-openjdk-amd64/bin/java
           test -f /root/debug.keystore
           test -f /root/.local/share/godot/export_templates/4.4.1.stable/android_debug.apk
-          java -version
+          test -x "$ANDROID_HOME/build-tools/34.0.0/apksigner"
 
       - name: Export Android APK
         env:
-          HOME: /root
-          JAVA_HOME: /usr/lib/jvm/java-17-openjdk-amd64
-          ANDROID_HOME: /usr/lib/android-sdk
           GODOT_ANDROID_KEYSTORE_DEBUG_PATH: /root/debug.keystore
           GODOT_ANDROID_KEYSTORE_DEBUG_USER: androiddebugkey
           GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: android
         run: |
           mkdir -p build
-          godot --headless --path . --export-debug "Android" build/IndiaBattleRoyale.apk
+          godot --headless --verbose --path . --export-debug "Android" build/IndiaBattleRoyale.apk
           test -s build/IndiaBattleRoyale.apk
 
       - name: Upload APK
