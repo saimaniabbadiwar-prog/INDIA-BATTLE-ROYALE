@@ -1,5 +1,5 @@
 
-name: Godot Validation and Android Build
+name: Godot Android Build
 
 on:
   push:
@@ -9,7 +9,6 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-
     container:
       image: barichello/godot-ci:4.4.1
 
@@ -17,8 +16,11 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
 
-      - name: Check Godot version
-        run: godot --version
+      - name: Check project files
+        run: |
+          pwd
+          ls -la
+          test -f project.godot
 
       - name: Import project
         run: godot --headless --path . --editor --quit
@@ -26,33 +28,18 @@ jobs:
       - name: Test main scene
         run: godot --headless --path . --quit-after 5
 
-      - name: Test dedicated server startup
+      - name: Test dedicated server
         run: godot --headless --path . --quit-after 3 -- --server --port=24567
 
-      - name: Inspect Android export setup
+      - name: Export Android APK
         run: |
-          echo "Checking export preset"
-          test -f export_presets.cfg && cat export_presets.cfg || echo "PRESET FILE MISSING"
-
-          echo "Checking Android SDK variables"
-          echo "ANDROID_HOME=${ANDROID_HOME:-not set}"
-          echo "ANDROID_SDK_ROOT=${ANDROID_SDK_ROOT:-not set}"
-          echo "JAVA_HOME=${JAVA_HOME:-not set}"
-
-          echo "Checking export templates"
-          find "$HOME/.local/share/godot/export_templates" -maxdepth 3 -type f 2>/dev/null || true
-
+          mkdir -p build
+          godot --headless --path . --export-debug "Android" build/IndiaBattleRoyale.apk
 
       - name: Upload APK
         if: success()
         uses: actions/upload-artifact@v4
-        - name: Export Android APK
-        run: |
-          pwd
-          ls -la
-          test -f project.godot
-          mkdir -p build
-          godot --headless --path "$GITHUB_WORKSPACE" --export-debug "Android" "$GITHUB_WORKSPACE/build/IndiaBattleRoyale.apk"      with:
+        with:
           name: India-Battle-Royale-APK
           path: build/IndiaBattleRoyale.apk
           
