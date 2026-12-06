@@ -12,7 +12,7 @@ jobs:
       image: barichello/godot-ci:4.4.1
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Import Godot project
         run: godot --headless --path . --editor --quit
