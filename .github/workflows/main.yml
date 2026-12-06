@@ -29,42 +29,8 @@ jobs:
         run: godot --headless --path . --quit-after 5
 
       - name: Test dedicated server
-        run: godot --headless --path . --quit-after 3 -- --server --port=24567
-
-      
-            - name: Configure Android export
-        run: |
-          mkdir -p "$HOME/.local/share/godot"
-          mkdir -p "$HOME/.config/godot"
-
-          cp -a /root/.local/share/godot/export_templates "$HOME/.local/share/godot/"
-          cp -a /root/.config/godot/. "$HOME/.config/godot/"
-
-          cat > "$HOME/.config/godot/editor_settings-4.4.tres" <<'EOF'
-          [gd_resource type="EditorSettings" format=3]
-
-          [resource]
-          export/android/java_sdk_path = "/usr/lib/jvm/java-17-openjdk-amd64"
-          export/android/android_sdk_path = "/usr/lib/android-sdk"
-          export/android/debug_keystore = "/root/debug.keystore"
-          export/android/debug_keystore_user = "androiddebugkey"
-          export/android/debug_keystore_pass = "android"
-          export/android/force_system_user = false
-          EOF
-
-          echo "Checking Java..."
-          java -version
-
-          echo "Checking Android SDK..."
-          test -f /usr/lib/android-sdk/platform-tools/adb
-
-          echo "Checking debug keystore..."
-          test -f /root/debug.keystore
-
-          echo "Checking Android templates..."
-          test -f "$HOME/.local/share/godot/export_templates/4.4.1.stable/android_debug.apk"
-
-          echo "Android export configuration successful"
+        run: godot --headless --path . --quit-after 3 -- --server --port=24567 background:
+              
           
           
       - name: Export Android APK
@@ -73,7 +39,19 @@ jobs:
           godot --headless --path . --export-debug "Android" build/IndiaBattleRoyale.apk
 
       - name: Upload APK
-        if: success()
+        i      - name: Configure Android export
+        run: |
+          echo "Checking Java"
+          java -version
+
+          echo "Checking Android SDK"
+          ls -ld /usr/lib/android-sdk
+
+          echo "Checking debug keystore"
+          ls -l /root/debug.keystore
+
+          echo "Checking Godot templates"
+          ls -l /root/.local/share/godot/export_templates/4.4.1.stable/android_debug.apkf: success()
         uses: actions/upload-artifact@v4
         with:
           name: India-Battle-Royale-APK
