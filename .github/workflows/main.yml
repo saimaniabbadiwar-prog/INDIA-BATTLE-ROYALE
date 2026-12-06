@@ -42,20 +42,17 @@ jobs:
           echo "Checking export templates"
           find "$HOME/.local/share/godot/export_templates" -maxdepth 3 -type f 2>/dev/null || true
 
-      - name: Export Android APK
-        shell: bash
-        run: |
-          mkdir -p build
-          set +e
-          godot --headless --path . --export-debug "Android" build/IndiaBattleRoyale.apk 2>&1 | tee build/android-export.log
-          result=${PIPESTATUS[0]}
-          echo "Godot export exit code: $result"
-          exit "$result"
 
       - name: Upload APK
         if: success()
         uses: actions/upload-artifact@v4
-        with:
+        - name: Export Android APK
+        run: |
+          pwd
+          ls -la
+          test -f project.godot
+          mkdir -p build
+          godot --headless --path "$GITHUB_WORKSPACE" --export-debug "Android" "$GITHUB_WORKSPACE/build/IndiaBattleRoyale.apk"      with:
           name: India-Battle-Royale-APK
           path: build/IndiaBattleRoyale.apk
           
