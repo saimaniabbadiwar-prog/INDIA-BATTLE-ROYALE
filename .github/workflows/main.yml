@@ -36,3 +36,10 @@ jobs:
           name: India-Battle-Royale-APK
           path: build/IndiaBattleRoyale.apk
           
+      - name: Check Android export setup
+        run: |
+          godot --version
+          ls -la
+          ls -la ~/.config/godot
+          ls -la build
+          godot --headless --path . --export-debug "Android" build/IndiaBattleRoyale.apk
