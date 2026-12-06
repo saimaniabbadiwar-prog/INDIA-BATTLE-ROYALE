@@ -21,6 +21,8 @@ jobs:
           pwd
           ls -la
           test -f project.godot
+          test -f scenes/Main.tscn
+          test -f scripts/Main.gd
 
       - name: Import project
         run: godot --headless --path . --editor --quit
@@ -29,29 +31,22 @@ jobs:
         run: godot --headless --path . --quit-after 5
 
       - name: Test dedicated server
-        run: godot --headless --path . --quit-after 3 -- --server --port=24567 background:
-              
-          
-          
+        run: godot --headless --path . --quit-after 3 -- --server --port=24567
+
+      - name: Check Android export files
+        run: |
+          java -version
+          ls -ld /usr/lib/android-sdk
+          ls -l /root/debug.keystore
+          ls -l /root/.local/share/godot/export_templates/4.4.1.stable/android_debug.apk
+
       - name: Export Android APK
         run: |
           mkdir -p build
           godot --headless --path . --export-debug "Android" build/IndiaBattleRoyale.apk
 
       - name: Upload APK
-        i      - name: Configure Android export
-        run: |
-          echo "Checking Java"
-          java -version
-
-          echo "Checking Android SDK"
-          ls -ld /usr/lib/android-sdk
-
-          echo "Checking debug keystore"
-          ls -l /root/debug.keystore
-
-          echo "Checking Godot templates"
-          ls -l /root/.local/share/godot/export_templates/4.4.1.stable/android_debug.apkf: success()
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: India-Battle-Royale-APK
