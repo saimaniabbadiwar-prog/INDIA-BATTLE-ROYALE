@@ -21,3 +21,7 @@ jobs:
         run: godot --headless --path . --quit-after 5
       - name: Start dedicated server
         run: godot --headless --path . --quit-after 3 -- --server --port=24567
+      - name: Prepare Android build
+        run: |
+          mkdir -p build
+          echo "Android build preparation started"
