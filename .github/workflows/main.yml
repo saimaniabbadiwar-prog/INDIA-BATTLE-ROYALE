@@ -54,12 +54,15 @@ jobs:
       - name: Configure Godot Android paths
         run: |
           mkdir -p "$HOME/.config/godot"
-          cat > "$HOME/.config/godot/editor_settings-4.tres" <<'EOF'
+          cat > "$HOME/.config/godot/editor_settings-4.4.tres" <<'EOF'
+          [gd_resource type="EditorSettings" format=3]
 
           [resource]
           export/android/java_sdk_path = "/usr/lib/jvm/java-17-openjdk-amd64"
           export/android/android_sdk_path = "/usr/lib/android-sdk"
           EOF
+          echo "Configured Godot Android SDK paths:"
+          cat "$HOME/.config/godot/editor_settings-4.4.tres"
 
       - name: Import project
         run: godot --headless --path . --editor --quit
