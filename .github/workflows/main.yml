@@ -40,6 +40,6 @@ jobs:
         run: |
           godot --version
           ls -la
-          ls -la ~/.config/godot
+                    ls -la ~/.config/godot || true
           ls -la build
           godot --headless --path . --export-debug "Android" build/IndiaBattleRoyale.apk
