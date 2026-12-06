@@ -1,3 +1,4 @@
+
 name: Godot Validation
 
 on:
@@ -12,16 +13,19 @@ jobs:
       image: barichello/godot-ci:4.4.1
 
     steps:
-      - uses: actions/checkout@v7
+      - name: Checkout
+        uses: actions/checkout@v7
 
       - name: Import Godot project
         run: godot --headless --path . --editor --quit
 
       - name: Run main scene
         run: godot --headless --path . --quit-after 5
+
       - name: Start dedicated server
         run: godot --headless --path . --quit-after 3 -- --server --port=24567
-            - name: Export Android APK
+
+      - name: Export Android APK
         run: |
           mkdir -p build
           godot --headless --path . --export-debug "Android" build/IndiaBattleRoyale.apk
@@ -31,3 +35,4 @@ jobs:
         with:
           name: India-Battle-Royale-APK
           path: build/IndiaBattleRoyale.apk
+          
